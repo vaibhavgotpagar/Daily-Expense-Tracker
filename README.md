@@ -42,3 +42,6 @@ A Python-based Daily Expense Tracker with a secure user login system.
 ### Dashboard
 
 ![Daily Expense Tracker Dashboard](screenshots/dashboard.png)
+### Dark Mode
+
+![Daily Expense Tracker Dark Mode](screenshots/dark-mode.png)
