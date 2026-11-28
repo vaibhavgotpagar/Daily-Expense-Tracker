@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 main - Copy.py
 Daily-Expense-Tracker/
+*.db
