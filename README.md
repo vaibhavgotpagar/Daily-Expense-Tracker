@@ -37,3 +37,8 @@ A Python-based Daily Expense Tracker with a secure user login system.
 
 - GitHub: https://github.com/vaibhavgotpagar
 - LinkedIn: https://www.linkedin.com/in/vaibhav-gotpagar-021574370/
+## 📸 Screenshots
+
+### Dashboard
+
+![Daily Expense Tracker Dashboard](screenshots/dashboard.png)
