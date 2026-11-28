@@ -1,0 +1,7 @@
+users.csv
+expenses.csv
+expenses_*.csv
+__pycache__/
+*.pyc
+main - Copy.py
+Daily-Expense-Tracker/
