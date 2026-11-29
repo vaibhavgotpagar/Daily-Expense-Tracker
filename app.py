@@ -1,4 +1,4 @@
-
+import os
 import sqlite3
 import csv
 import calendar
@@ -21,7 +21,10 @@ from reportlab.lib.styles import getSampleStyleSheet
 
 
 app = Flask(__name__)
-app.secret_key = "daily-expense-tracker-secret-key"
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "development-only-secret-key"
+)
 
 DATABASE = "expenses.db"
 
@@ -744,6 +747,7 @@ def download_pdf():
     )
 
 
+create_table()
+
 if __name__ == "__main__":
-    create_table()
-    app.run(debug=True)
+    app.run(debug=False)
