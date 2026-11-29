@@ -1,8 +1,9 @@
 
 import sqlite3
 import csv
+import calendar
 from io import StringIO, BytesIO
-from datetime import date
+from datetime import date, timedelta
 
 from flask import (
     Flask, render_template, request, redirect,
@@ -55,7 +56,6 @@ def create_table():
         )
     """)
 
-    # MONTHLY BUDGET TABLE
     conn.execute("""
         CREATE TABLE IF NOT EXISTS budgets (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -232,6 +232,21 @@ def index():
         category = request.form["category"]
         expense_date = request.form["date"]
 
+        try:
+            amount = float(amount)
+
+            if amount <= 0:
+                flash("Amount must be greater than zero!")
+                conn.close()
+                return redirect(url_for("index"))
+
+            date.fromisoformat(expense_date)
+
+        except (ValueError, TypeError):
+            flash("Please enter valid expense details!")
+            conn.close()
+            return redirect(url_for("index"))
+
         conn.execute("""
             INSERT INTO expenses
             (description, amount, category, date, user_id)
@@ -259,20 +274,151 @@ def index():
     )
 
     # CURRENT MONTH
-    current_month = date.today().strftime("%Y-%m")
+    today = date.today()
 
-    current_month_label = date.today().strftime("%B %Y")
+    current_month = today.strftime("%Y-%m")
+    current_month_label = today.strftime("%B %Y")
+
+    current_month_start = today.replace(day=1)
 
     # MONTHLY EXPENSE TOTAL
     monthly_total = conn.execute("""
-        SELECT SUM(amount) AS total
+        SELECT COALESCE(SUM(amount), 0) AS total
         FROM expenses
         WHERE user_id = ? AND date LIKE ?
     """, (
         user_id, current_month + "%"
-    )).fetchone()["total"] or 0
+    )).fetchone()["total"]
 
-    # CATEGORY TOTALS
+    monthly_total = float(monthly_total)
+
+    # SMART ANALYTICS - CURRENT MONTH SPENDING
+    current_period_total = conn.execute("""
+        SELECT COALESCE(SUM(amount), 0) AS total
+        FROM expenses
+        WHERE user_id = ?
+        AND date BETWEEN ? AND ?
+    """, (
+        user_id,
+        current_month_start.isoformat(),
+        today.isoformat()
+    )).fetchone()["total"]
+
+    current_period_total = float(current_period_total)
+
+    # PREVIOUS MONTH CALCULATIONS
+    previous_month_end = current_month_start - timedelta(days=1)
+
+    previous_month_start = previous_month_end.replace(day=1)
+
+    previous_month_days = calendar.monthrange(
+        previous_month_start.year,
+        previous_month_start.month
+    )[1]
+
+    comparison_days = min(today.day, previous_month_days)
+
+    previous_period_end = previous_month_start.replace(
+        day=comparison_days
+    )
+
+    previous_month_label = previous_month_start.strftime("%B %Y")
+
+    # PREVIOUS MONTH SPENDING
+    previous_period_total = conn.execute("""
+        SELECT COALESCE(SUM(amount), 0) AS total
+        FROM expenses
+        WHERE user_id = ?
+        AND date BETWEEN ? AND ?
+    """, (
+        user_id,
+        previous_month_start.isoformat(),
+        previous_period_end.isoformat()
+    )).fetchone()["total"]
+
+    previous_period_total = float(previous_period_total)
+
+    # DAILY AVERAGE EXPENSE
+    daily_average = (
+        current_period_total / today.day
+        if today.day > 0 else 0
+    )
+
+    # HIGHEST SPENDING CATEGORY
+    monthly_top_category = conn.execute("""
+        SELECT category, SUM(amount) AS total
+        FROM expenses
+        WHERE user_id = ?
+        AND date BETWEEN ? AND ?
+        GROUP BY category
+        ORDER BY total DESC
+        LIMIT 1
+    """, (
+        user_id,
+        current_month_start.isoformat(),
+        today.isoformat()
+    )).fetchone()
+
+    if monthly_top_category:
+        top_category_name = monthly_top_category["category"]
+        top_category_amount = float(monthly_top_category["total"])
+    else:
+        top_category_name = "No data"
+        top_category_amount = 0
+
+    # MONTHLY SPENDING COMPARISON
+    comparison_percent = None
+
+    if previous_period_total > 0:
+
+        comparison_percent = (
+            (current_period_total - previous_period_total)
+            / previous_period_total
+        ) * 100
+
+        if comparison_percent > 0:
+            comparison_message = (
+                f"Spending increased by {comparison_percent:.1f}%"
+            )
+            spending_insight = (
+                "Your spending is higher than the previous period."
+            )
+            comparison_direction = "increase"
+
+        elif comparison_percent < 0:
+            comparison_message = (
+                f"Spending decreased by {abs(comparison_percent):.1f}%"
+            )
+            spending_insight = (
+                "Great! Your spending is lower than the previous period."
+            )
+            comparison_direction = "decrease"
+
+        else:
+            comparison_message = "Spending remains the same"
+            spending_insight = (
+                "Your spending is unchanged compared with the previous period."
+            )
+            comparison_direction = "same"
+
+    else:
+        if current_period_total > 0:
+            comparison_message = (
+                "No previous spending available for comparison"
+            )
+            spending_insight = (
+                "Start tracking your expenses to build spending history."
+            )
+            comparison_direction = "new"
+
+        else:
+            comparison_message = "No spending recorded yet"
+            spending_insight = (
+                "Add your first expense to see your spending insights."
+            )
+            comparison_direction = "none"
+
+    # CATEGORY TOTALS - EXISTING PIE CHART
     category_totals = conn.execute("""
         SELECT category, SUM(amount) AS total
         FROM expenses
@@ -306,11 +452,11 @@ def index():
 
     # BUDGET CALCULATIONS
     budget_remaining = max(
-        0, monthly_budget - float(monthly_total)
+        0, monthly_budget - monthly_total
     )
 
     budget_percent = (
-        (float(monthly_total) / monthly_budget) * 100
+        (monthly_total / monthly_budget) * 100
         if monthly_budget > 0 else 0
     )
 
@@ -338,23 +484,42 @@ def index():
 
     return render_template(
         "index.html",
+
+        # EXISTING DASHBOARD DATA
         expenses=expenses,
         total=total,
         monthly_total=monthly_total,
         category_totals=category_totals,
         monthly_labels=monthly_labels,
         monthly_amounts=monthly_amounts,
+
         search=request.args.get("search", ""),
         selected_category=request.args.get("category", ""),
         start_date=request.args.get("start_date", ""),
         end_date=request.args.get("end_date", ""),
         filtered_total=filtered_total,
+
         monthly_budget=monthly_budget,
         budget_remaining=budget_remaining,
         budget_percent=budget_percent,
         budget_progress=budget_progress,
         budget_exceeded=budget_exceeded,
-        current_month_label=current_month_label
+        current_month_label=current_month_label,
+
+        # NEW SMART ANALYTICS DATA
+        current_period_total=current_period_total,
+        daily_average=daily_average,
+
+        top_category_name=top_category_name,
+        top_category_amount=top_category_amount,
+
+        previous_period_total=previous_period_total,
+        previous_month_label=previous_month_label,
+
+        comparison_percent=comparison_percent,
+        comparison_message=comparison_message,
+        comparison_direction=comparison_direction,
+        spending_insight=spending_insight
     )
 
 
@@ -383,6 +548,21 @@ def edit_expense(expense_id):
         amount = request.form["amount"]
         category = request.form["category"]
         expense_date = request.form["date"]
+
+        try:
+            amount = float(amount)
+
+            if amount <= 0:
+                flash("Amount must be greater than zero!")
+                conn.close()
+                return redirect(url_for("edit_expense", expense_id=expense_id))
+
+            date.fromisoformat(expense_date)
+
+        except (ValueError, TypeError):
+            flash("Please enter valid expense details!")
+            conn.close()
+            return redirect(url_for("edit_expense", expense_id=expense_id))
 
         conn.execute("""
             UPDATE expenses

@@ -16,6 +16,75 @@
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* SMART ANALYTICS DESIGN */
+
+        .smart-analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+            margin-top: 18px;
+        }
+
+        .analytics-box {
+            border: 1px solid #88888855;
+            border-radius: 12px;
+            padding: 18px;
+            min-width: 0;
+        }
+
+        .analytics-box h3 {
+            font-size: 15px;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        .analytics-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 8px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .analytics-note {
+            font-size: 13px;
+            line-height: 1.5;
+            opacity: 0.85;
+            margin-bottom: 0;
+        }
+
+        .analytics-up {
+            color: #dc2626;
+        }
+
+        .analytics-down {
+            color: #16a34a;
+        }
+
+        .analytics-neutral {
+            color: #64748b;
+        }
+
+        .insight-message {
+            margin-top: 18px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #88888855;
+            line-height: 1.6;
+        }
+
+        @media screen and (max-width: 600px) {
+            .smart-analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-value {
+                font-size: 21px;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
@@ -23,6 +92,7 @@
 <div class="container">
 
     <!-- HEADER -->
+
     <header>
         <h1>Daily Expense Tracker</h1>
 
@@ -39,20 +109,192 @@
 
 
     <!-- TOTAL EXPENSES -->
+
     <div class="card">
-        <h2>Total Expenses</h2>
+        <h2>💰 Total Expenses</h2>
         <h1>₹ {{ "%.2f"|format(total) }}</h1>
     </div>
 
 
     <!-- MONTHLY EXPENSES -->
+
     <div class="card">
-        <h2>This Month's Expenses</h2>
+        <h2>📅 This Month's Expenses</h2>
         <h1>₹ {{ "%.2f"|format(monthly_total) }}</h1>
+        <p>{{ current_month_label }}</p>
+    </div>
+
+
+    <!-- SMART EXPENSE ANALYTICS -->
+
+    <div class="card">
+
+        <h2>📊 Smart Expense Analytics</h2>
+
+        <p>Understand your spending habits and financial performance.</p>
+
+        <div class="smart-analytics-grid">
+
+            <!-- DAILY AVERAGE -->
+
+            <div class="analytics-box">
+
+                <h3>📅 Daily Average Expense</h3>
+
+                <p class="analytics-value">
+                    ₹ {{ "%.2f"|format(daily_average) }}
+                </p>
+
+                <p class="analytics-note">
+                    Average daily spending during the current month.
+                </p>
+
+            </div>
+
+
+            <!-- HIGHEST CATEGORY -->
+
+            <div class="analytics-box">
+
+                <h3>🏆 Highest Spending Category</h3>
+
+                <p class="analytics-value">
+                    {{ top_category_name }}
+                </p>
+
+                <p class="analytics-note">
+                    Total:
+                    ₹ {{ "%.2f"|format(top_category_amount) }}
+                </p>
+
+            </div>
+
+
+            <!-- CURRENT PERIOD SPENDING -->
+
+            <div class="analytics-box">
+
+                <h3>💳 Current Month Spending</h3>
+
+                <p class="analytics-value">
+                    ₹ {{ "%.2f"|format(current_period_total) }}
+                </p>
+
+                <p class="analytics-note">
+                    Spending recorded from the beginning of this month
+                    up to today.
+                </p>
+
+            </div>
+
+
+            <!-- PREVIOUS PERIOD -->
+
+            <div class="analytics-box">
+
+                <h3>📈 Previous Period Spending</h3>
+
+                <p class="analytics-value">
+                    ₹ {{ "%.2f"|format(previous_period_total) }}
+                </p>
+
+                <p class="analytics-note">
+                    {{ previous_month_label }}
+                    (same number of calendar days, where available).
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- SPENDING COMPARISON -->
+
+        <div class="analytics-box" style="margin-top: 15px;">
+
+            <h3>📊 Monthly Spending Comparison</h3>
+
+            {% if comparison_percent is not none %}
+
+                <p class="analytics-value
+                    {% if comparison_direction == 'increase' %}
+                        analytics-up
+                    {% elif comparison_direction == 'decrease' %}
+                        analytics-down
+                    {% else %}
+                        analytics-neutral
+                    {% endif %}">
+
+                    {% if comparison_direction == 'increase' %}
+                        ↑
+                    {% elif comparison_direction == 'decrease' %}
+                        ↓
+                    {% else %}
+                        =
+                    {% endif %}
+
+                    {{ "%.1f"|format(comparison_percent|abs) }}%
+
+                </p>
+
+            {% else %}
+
+                <p class="analytics-value analytics-neutral">
+                    No Comparison
+                </p>
+
+            {% endif %}
+
+            <p class="analytics-note">
+                {{ comparison_message }}
+            </p>
+
+        </div>
+
+
+        <!-- SPENDING INSIGHTS -->
+
+        <div class="insight-message">
+
+            <h3>💡 Smart Spending Insight</h3>
+
+            <p>{{ spending_insight }}</p>
+
+            {% if comparison_direction == 'increase' %}
+
+                <p class="analytics-up">
+                    ⚠️ Your expenses have increased.
+                    Review your spending and try to save more.
+                </p>
+
+            {% elif comparison_direction == 'decrease' %}
+
+                <p class="analytics-down">
+                    ✅ Great job! Your expenses have decreased.
+                    Keep maintaining your savings habits.
+                </p>
+
+            {% elif comparison_direction == 'same' %}
+
+                <p class="analytics-neutral">
+                    Your spending is stable compared with the previous period.
+                </p>
+
+            {% else %}
+
+                <p class="analytics-neutral">
+                    Continue adding expenses to unlock more insights.
+                </p>
+
+            {% endif %}
+
+        </div>
+
     </div>
 
 
     <!-- MONTHLY BUDGET MANAGEMENT -->
+
     <div class="card">
 
         <h2>💰 Monthly Budget Management</h2>
@@ -157,9 +399,10 @@
 
 
     <!-- EXPORT REPORTS -->
+
     <div class="card">
 
-        <h2>Download Expense Reports</h2>
+        <h2>📥 Download Expense Reports</h2>
 
         <p>Download your expense records.</p>
 
@@ -177,6 +420,7 @@
 
 
     <!-- CATEGORY SUMMARY -->
+
     <div class="card">
 
         <h2>Category-wise Expense Analysis</h2>
@@ -218,6 +462,7 @@
 
 
     <!-- PIE CHART -->
+
     <div class="card">
 
         <h2>Category-wise Expense Pie Chart</h2>
@@ -230,6 +475,7 @@
 
 
     <!-- MONTHLY BAR CHART -->
+
     <div class="card">
 
         <h2>Monthly Expense Analysis</h2>
@@ -244,6 +490,7 @@
 
 
     <!-- SEARCH AND FILTER -->
+
     <div class="card">
 
         <h2>Search & Filter Expenses</h2>
@@ -331,6 +578,7 @@
 
 
     <!-- ADD EXPENSE -->
+
     <div class="card">
 
         <h2>Add New Expense</h2>
@@ -388,6 +636,7 @@
 
 
     <!-- ALL EXPENSES -->
+
     <div class="card">
 
         <h2>All Expenses</h2>
@@ -469,6 +718,7 @@
 
 
 <!-- PIE CHART AND MONTHLY BAR CHART -->
+
 <script>
 
     const categoryLabels = [
@@ -576,6 +826,7 @@
 
 
 <!-- DARK MODE / LIGHT MODE -->
+
 <script>
 
     const themeButton = document.getElementById("themeToggle");
