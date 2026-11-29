@@ -56,7 +56,7 @@ cd Daily-Expense-Tracker
 ### 3. Install Flask
 
 ```bash
-pip install flask
+pip install -r requirements.txt
 ```
 
 ### 4. Run the Application
