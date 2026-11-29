@@ -1,114 +1,174 @@
+
 # 💰 Daily Expense Tracker
-🚀 **Live Demo:** https://daily-expense-tracker-k1h5.onrender.com
+
 [![Daily Expense Tracker Tests](https://github.com/vaibhavgotpagar/Daily-Expense-Tracker/actions/workflows/python-tests.yml/badge.svg)](https://github.com/vaibhavgotpagar/Daily-Expense-Tracker/actions/workflows/python-tests.yml)
 
-A modern web-based expense management application built using Python Flask and SQLite. Track daily expenses, manage monthly budgets, analyze spending patterns, and stay in control of your finances.
+🚀 **Live Demo:** https://daily-expense-tracker-k1h5.onrender.com
 
-## 🚀 Features
+A professional web-based application to manage daily expenses, track monthly budgets, analyze spending habits, and generate expense reports.
 
-- 🔐 Secure User Registration and Login
-- 👤 Individual User Expense Management
-- ➕ Add New Expenses
-- ✏️ Edit Existing Expenses
-- 🗑️ Delete Expenses
-- 🔍 Search and Filter Expenses
-- 📅 Date Range Expense Filtering
-- 📊 Category-wise Expense Pie Chart
-- 📈 Monthly Expense Bar Chart
-- 💰 Monthly Budget Management
-- ⚠️ Budget Warnings and Exceeded Alerts
-- 📥 Export Expenses to CSV
-- 📄 Download Expense Reports as PDF
-- 🌙 Dark Mode and Light Mode
+## ✨ Features
 
-## 🛠️ Technologies Used
+- User Registration and Secure Login
+- Add, Edit and Delete Expenses
+- Search and Filter Expenses
+- Monthly Budget Management
+- Budget Alerts and Progress Tracking
+- Category-wise Expense Analysis
+- Interactive Pie Chart and Bar Chart
+- Smart Expense Analytics
+- Daily Average Expense Calculation
+- Highest Spending Category
+- Monthly Spending Comparison
+- CSV and PDF Report Export
+- Dark Mode and Light Mode
+- Mobile Responsive Design
+- PostgreSQL Database Support
 
-- Python
-- Flask
-- SQLite
+## 🛠️ Technology Stack
+
+**Frontend**
 - HTML5
 - CSS3
 - JavaScript
 - Chart.js
 
-## 📸 Screenshots
+**Backend**
+- Python
+- Flask
+- SQLite (Local Development)
+- PostgreSQL (Production)
 
-### Dashboard – Light Mode
+**Tools and Deployment**
+- Git and GitHub
+- GitHub Actions
+- Pytest
+- Render
+- Neon PostgreSQL
+- Gunicorn
 
-![Daily Expense Tracker Dashboard](screenshots/dashboard.png)
+## 📊 Smart Expense Analytics
 
-### Dashboard – Dark Mode
+The application provides useful insights into spending patterns:
 
-![Daily Expense Tracker Dark Mode](screenshots/dark-mode.png)
+- Daily Average Spending
+- Highest Spending Category
+- Current Month Spending
+- Previous Period Spending
+- Monthly Spending Comparison
+- Smart Spending Insights
+
+## 🧪 Automated Testing
+
+The project includes 8 automated tests using Pytest.
+
+| Test Case | Status |
+|---|---|
+| User Registration | ✅ Passed |
+| User Login | ✅ Passed |
+| Dashboard Access | ✅ Passed |
+| Add Expense | ✅ Passed |
+| Edit Expense | ✅ Passed |
+| Delete Expense | ✅ Passed |
+| Monthly Budget | ✅ Passed |
+| Smart Expense Analytics | ✅ Passed |
+
+Run tests locally:
+
+```bash
+python -m pytest -v
+```
 
 ## ⚙️ Installation and Setup
 
-### 1. Clone the Repository
+### 1. Clone Repository
 
 ```bash
 git clone https://github.com/vaibhavgotpagar/Daily-Expense-Tracker.git
 ```
 
-### 2. Open the Project Folder
+### 2. Open Project Folder
 
 ```bash
 cd Daily-Expense-Tracker
 ```
 
-### 3. Install Flask
+### 3. Install Dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 4. Run the Application
+### 4. Run Application
 
 ```bash
 python app.py
 ```
 
-### 5. Open in Browser
+### 5. Open Browser
 
 ```text
 http://127.0.0.1:5000
 ```
 
-## 📂 Project Structure
+By default, local development uses SQLite. Set DATABASE_URL to connect to PostgreSQL instead.
+
+## 🌐 Live Deployment
+
+The application is deployed using Render.
+
+- Hosting: Render
+- Database: Neon PostgreSQL
+- Application Server: Gunicorn
+- CI/CD: GitHub Actions
+
+## 🔄 Continuous Integration
+
+GitHub Actions automatically runs automated tests whenever code is pushed to the main branch or a pull request is created.
+
+## 📁 Project Structure
 
 ```text
 Daily-Expense-Tracker/
 │
 ├── app.py
-├── README.md
-├── .gitignore
+├── requirements.txt
+├── requirements-dev.txt
 │
-├── screenshots/
-│   ├── dashboard.png
-│   └── dark-mode.png
+├── templates/
+│   ├── index.html
+│   ├── login.html
+│   ├── register.html
+│   └── edit.html
 │
 ├── static/
 │   └── style.css
 │
-└── templates/
-    ├── index.html
-    ├── login.html
-    ├── register.html
-    └── edit.html
+├── tests/
+│   └── test_app.py
+│
+├── .github/
+│   └── workflows/
+│       └── python-tests.yml
+│
+└── README.md
 ```
 
-## 🎯 Project Objective
+## 🔐 Environment Variables
 
-The objective of this project is to help users track their daily spending, understand their financial habits, manage monthly budgets, and make better financial decisions.
+The application supports:
 
-## 👨‍💻 Developer
+- `SECRET_KEY` – Flask session security
+- `DATABASE_URL` – PostgreSQL connection string
+
+Never commit database passwords or secret keys to GitHub.
+
+## 👨‍💻 Author
 
 **Vaibhav Gotpagar**
 
-- GitHub: [@vaibhagotpagar](https://github.com/vaibhagotpagar)
-- LinkedIn: [Vaibhav Gotpagar](https://www.linkedin.com/in/vaibhav-gotpagar-021574370/)
+GitHub: https://github.com/vaibhavgotpagar
 
 ---
 
-⭐ If you like this project, give it a star on GitHub!
-
-**Made with ❤️ using Python Flask**
+⭐ If you find this project useful, consider giving it a star!
