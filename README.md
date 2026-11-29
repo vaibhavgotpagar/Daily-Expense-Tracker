@@ -1,4 +1,5 @@
 # 💰 Daily Expense Tracker
+🚀 **Live Demo:** https://daily-expense-tracker-k1h5.onrender.com
 [![Daily Expense Tracker Tests](https://github.com/vaibhavgotpagar/Daily-Expense-Tracker/actions/workflows/python-tests.yml/badge.svg)](https://github.com/vaibhavgotpagar/Daily-Expense-Tracker/actions/workflows/python-tests.yml)
 
 A modern web-based expense management application built using Python Flask and SQLite. Track daily expenses, manage monthly budgets, analyze spending patterns, and stay in control of your finances.
