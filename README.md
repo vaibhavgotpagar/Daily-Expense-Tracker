@@ -169,6 +169,7 @@ Never commit database passwords or secret keys to GitHub.
 
 GitHub: https://github.com/vaibhavgotpagar
 
----
+LinkedIn: https://www.linkedin.com/in/vaibhav-gotpagar-021574370
+
 
 ⭐ If you find this project useful, consider giving it a star!
